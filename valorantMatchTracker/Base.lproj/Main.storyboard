@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="BYZ-38-t0r">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--View Controller-->
+        <scene sceneID="tne-QT-ifu">
+            <objects>
+                <viewController id="BYZ-38-t0r" customClass="ViewController" customModule="valorantMatchTracker" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Week 5" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="u0m-cC-Zc9">
+                                <rect key="frame" x="16" y="75" width="361" height="37"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="30"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="VCT Americas matches for this week" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Ihf-fp-r5n">
+                                <rect key="frame" x="16" y="120" width="361" height="40"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="hae-Fq-dnZ">
+                                <rect key="frame" x="16" y="176" width="173" height="35"/>
+                                <state key="normal" title="Last Week"/>
+                                <connections>
+                                    <action selector="goToLastWeek:" destination="BYZ-38-t0r" eventType="touchUpInside" id="TNf-he-h4T"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="SeE-L3-56b">
+                                <rect key="frame" x="204" y="176" width="173" height="35"/>
+                                <state key="normal" title="Next Week"/>
+                                <connections>
+                                    <action selector="goToNextWeek:" destination="BYZ-38-t0r" eventType="touchUpInside" id="SpX-go-vvJ"/>
+                                </connections>
+                            </button>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="singleLine" rowHeight="88" estimatedRowHeight="88" translatesAutoresizingMaskIntoConstraints="NO" id="rj8-rm-9qf">
+                                <rect key="frame" x="16" y="227" width="361" height="591"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                            </tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                        <color key="backgroundColor" red="0.92156862749999998" green="0.90980392160000004" blue="0.8901960784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="SeE-L3-56b" firstAttribute="leading" secondItem="hae-Fq-dnZ" secondAttribute="trailing" constant="15" id="2Ix-eJ-HOR"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="u0m-cC-Zc9" secondAttribute="trailing" constant="16" id="4Vg-dP-0kD"/>
+                            <constraint firstItem="u0m-cC-Zc9" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="5Au-dA-5Fp"/>
+                            <constraint firstItem="rj8-rm-9qf" firstAttribute="top" secondItem="hae-Fq-dnZ" secondAttribute="bottom" constant="16" id="60M-SS-qmX"/>
+                            <constraint firstItem="Ihf-fp-r5n" firstAttribute="top" secondItem="u0m-cC-Zc9" secondAttribute="bottom" constant="8" id="6Pf-uR-e5S"/>
+                            <constraint firstItem="hae-Fq-dnZ" firstAttribute="top" secondItem="Ihf-fp-r5n" secondAttribute="bottom" constant="16" id="GfT-QV-uQh"/>
+                            <constraint firstItem="u0m-cC-Zc9" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="16" id="JeF-rz-u6E"/>
+                            <constraint firstItem="Ihf-fp-r5n" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="QCo-pk-3Rn"/>
+                            <constraint firstItem="hae-Fq-dnZ" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="SgO-Pi-HzX"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="SeE-L3-56b" secondAttribute="trailing" constant="16" id="Tef-Lz-v82"/>
+                            <constraint firstItem="SeE-L3-56b" firstAttribute="top" secondItem="Ihf-fp-r5n" secondAttribute="bottom" constant="16" id="YjC-QP-4Zk"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="rj8-rm-9qf" secondAttribute="trailing" constant="16" id="dCe-2M-S22"/>
+                            <constraint firstItem="rj8-rm-9qf" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="db6-fd-Yq0"/>
+                            <constraint firstItem="Ihf-fp-r5n" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" constant="-16" id="k9g-bt-pCv"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="bottom" secondItem="rj8-rm-9qf" secondAttribute="bottom" constant="0.0" id="xMl-mJ-yn5"/>
+                            <constraint firstItem="hae-Fq-dnZ" firstAttribute="width" secondItem="SeE-L3-56b" secondAttribute="width" id="xVW-04-K2x"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="matchesTableView" destination="rj8-rm-9qf" id="7ZC-CQ-ZH1"/>
+                        <outlet property="subtitleLabel" destination="Ihf-fp-r5n" id="mlA-K0-JYp"/>
+                        <outlet property="weekTitleLabel" destination="u0m-cC-Zc9" id="hyB-ux-A4d"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="136.64122137404578" y="136.61971830985917"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>
