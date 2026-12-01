@@ -57,11 +57,8 @@ final class MatchCell: UITableViewCell {
             spoken.append("\(name) \(score)")
         }
         information.text = subtitle
-        let hasMaps = match.maps?.isEmpty == false
-        accessoryType = hasMaps ? .disclosureIndicator : .none
-        selectionStyle = hasMaps ? .default : .none
-        accessibilityTraits = hasMaps ? .button : .staticText
-        accessibilityHint = hasMaps ? "Shows map scores" : nil
+        selectionStyle = .none
+        accessibilityTraits = .staticText
         accessibilityLabel = (spoken + [subtitle]).joined(separator: ", ")
     }
 

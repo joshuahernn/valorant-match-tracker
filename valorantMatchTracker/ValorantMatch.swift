@@ -23,11 +23,8 @@ nonisolated struct ValorantMatch: Decodable {
     let inValue: String?
     let ago: String?
 
-    let maps: [MapResult]?
-    let week: Int?
-
     enum CodingKeys: String, CodingKey {
-        case id, maps, week
+        case id
         case teams
         case status
         case event
@@ -43,9 +40,4 @@ nonisolated struct ValorantTeam: Decodable {
     let name: String
     let country: String?
     let score: String?
-}
-
-nonisolated struct MapResult: Decodable {
-    let name: String
-    let scores: [Int]
 }

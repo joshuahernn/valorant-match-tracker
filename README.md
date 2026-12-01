@@ -1,18 +1,15 @@
-<div align="center">
-
 # VALORANT Match Tracker
 
-### VCT Americas results, organized by week.
+A small iOS app I built to follow VCT Americas results. Pick a week to see who played each day and the final score.
 
-A native iOS app for browsing completed matches, comparing final scores, and exploring results by match day.
+## Screenshots
 
-**Swift · UIKit · URLSession · JSONDecoder**
+<p>
+  <img src="docs/screenshots/week-1.png" alt="Week 1 results, with Cloud9 beating NRG 2–1 on Friday" width="300">
+  <img src="docs/screenshots/week-2.png" alt="Week 2 results, with NRG beating FURIA 2–1 on Friday" width="300">
+</p>
 
-[Getting started](#getting-started) · [Features](#features) · [How it works](#how-it-works) · [Development notes](docs/DEVELOPMENT.md)
-
-</div>
-
----
+These interface previews use archived results from the first two weeks of the [2025 Americas Stage 1 group stage](https://www.vlr.gg/event/matches/2347/?series_id=4541).
 
 ## Overview
 
@@ -50,7 +47,8 @@ The app requests eight pages from a third-party results API using `URLSession`. 
 
 | File | Responsibility |
 | --- | --- |
-| [`ViewController.swift`](valorantMatchTracker/ViewController.swift) | Weekly navigation, table sections, match cells, and display formatting |
+| [`ViewController.swift`](valorantMatchTracker/ViewController.swift) | Weekly navigation, daily sections, and display formatting |
+| [`MatchCell.swift`](valorantMatchTracker/MatchCell.swift) | Team names, flags, and right-aligned series scores |
 | [`MatchController.swift`](valorantMatchTracker/MatchController.swift) | Paginated requests, filtering, week selection, and date parsing |
 | [`ValorantMatch.swift`](valorantMatchTracker/ValorantMatch.swift) | `Decodable` response, match, event, and team models |
 | [`Main.storyboard`](valorantMatchTracker/Base.lproj/Main.storyboard) | Screen layout and connected interface controls |
@@ -60,9 +58,7 @@ The app requests eight pages from a third-party results API using `URLSession`. 
 
 This is a **course-project prototype focused on completed results**. It does not provide live player statistics, comprehensive future schedules, or locally saved match history.
 
-Match dates can be inaccurate when inferred from relative API values. Displayed times currently use fixed fallback slots and should not be treated as authoritative schedules. API failures can also appear as empty results.
-
-See the [development notes](docs/DEVELOPMENT.md) for implementation tradeoffs, validation steps, and planned improvements.
+Match dates can be inaccurate when inferred from relative API values. When the feed supplies a UTC timestamp, the app shows the match time in the device’s time zone. API failures can also appear as empty results.
 
 ## Credits
 

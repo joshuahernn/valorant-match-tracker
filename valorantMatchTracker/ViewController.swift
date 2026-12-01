@@ -4,20 +4,14 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
     @IBOutlet private weak var weekTitleLabel: UILabel!
     @IBOutlet private weak var subtitleLabel: UILabel!
     @IBOutlet private weak var matchesTableView: UITableView!
-    @IBOutlet private weak var sourceButton: UIButton!
     @IBOutlet private weak var previousButton: UIButton!
     @IBOutlet private weak var nextButton: UIButton!
 
     private let matchController = MatchController()
     private var currentWeekOffset = 0
     private var requestGeneration = 0
-    private var showingArchive = false
-    private var archivedMatches = [ValorantMatch]()
-    private var archiveWeeks = [Int]()
-    private var archiveIndex = 0
     private var dayTitles = [String]()
     private var matchesByDay = [[ValorantMatch]]()
-    private let venue = TimeZone(identifier: "America/Los_Angeles") ?? .current
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -37,11 +31,9 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
         subtitleLabel.font = .preferredFont(forTextStyle: .subheadline)
         subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = .secondaryLabel
-        sourceButton.setContentHuggingPriority(.required, for: .horizontal)
-        sourceButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-        for (button, title) in [(previousButton!, "Last Week"), (nextButton!, "Next Week")] {
+        for button in [previousButton, nextButton].compactMap({ $0 }) {
             var config = UIButton.Configuration.gray()
-            config.title = title
+            config.title = button.title(for: .normal)
             config.cornerStyle = .medium
             config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 4, bottom: 12, trailing: 4)
             button.configuration = config
@@ -51,26 +43,6 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
 
     private func loadMatches() {
         requestGeneration += 1
-        sourceButton.setTitle(showingArchive ? "Latest results" : "View demo", for: .normal)
-        if showingArchive {
-            if archivedMatches.isEmpty, let url = Bundle.main.url(forResource: "Archive", withExtension: "json"),
-               let data = try? Data(contentsOf: url), let matches = try? JSONDecoder().decode([ValorantMatch].self, from: data) {
-                archivedMatches = matches
-                archiveWeeks = Set(matches.compactMap(\.week)).sorted()
-                archiveIndex = min(1, max(0, archiveWeeks.count - 1))
-            }
-            previousButton.isEnabled = archiveIndex > 0
-            nextButton.isEnabled = archiveIndex + 1 < archiveWeeks.count
-            guard archiveWeeks.indices.contains(archiveIndex) else {
-                display([], title: "Archive demo", subtitle: "", empty: "The bundled archive could not be opened.")
-                return
-            }
-            let week = archiveWeeks[archiveIndex]
-            display(archivedMatches.filter { $0.week == week }, title: "Week \(week)",
-                    subtitle: "Archive demo · VCT Americas 2025 Stage 1", empty: "")
-            return
-        }
-
         let generation = requestGeneration
         previousButton.isEnabled = false
         nextButton.isEnabled = false
@@ -78,9 +50,10 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
         matchController.fetchAmericasMatches(weekOffset: currentWeekOffset) { [weak self] matches, title, subtitle, empty in
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.requestGeneration == generation else { return }
-                self.previousButton.isEnabled = true
+                self.previousButton.isEnabled = title != "Week 1"
                 self.nextButton.isEnabled = true
-                self.display(matches, title: title, subtitle: subtitle, empty: empty ?? "No completed matches.")
+                let event = matches.first?.tournament ?? subtitle
+                self.display(matches, title: title, subtitle: event, empty: empty ?? "No completed matches.")
             }
         }
     }
@@ -90,7 +63,7 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
         subtitleLabel.text = subtitle
         let dateLabel = DateFormatter()
         dateLabel.locale = Locale(identifier: "en_US_POSIX")
-        dateLabel.timeZone = showingArchive ? venue : .current
+        dateLabel.timeZone = .current
         dateLabel.dateFormat = "EEE, MMM d, yyyy"
         dayTitles.removeAll()
         matchesByDay.removeAll()
@@ -128,12 +101,12 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
         let cell = tableView.dequeueReusableCell(withIdentifier: "MatchCell", for: indexPath) as! MatchCell
         let match = matchesByDay[indexPath.section][indexPath.row]
         var context = [match.status]
-        if showingArchive, let date = matchController.dateFromMatch(match) {
+        if let utc = match.utc, let date = ISO8601DateFormatter().date(from: utc) {
             let time = DateFormatter()
             time.locale = Locale(identifier: "en_US_POSIX")
-            time.timeZone = venue
-            time.dateFormat = "h:mm a"
-            context.append(time.string(from: date) + " PT")
+            time.timeZone = .current
+            time.dateFormat = "h:mm a z"
+            context.append(time.string(from: date))
         } else {
             if let ago = match.ago { context.append(ago + " ago") }
             context.append(match.event)
@@ -142,29 +115,13 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
         return cell
     }
 
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
-        let match = matchesByDay[indexPath.section][indexPath.row]
-        guard let maps = match.maps, !maps.isEmpty else { return }
-        let title = match.teams.map(\.name).joined(separator: " vs. ")
-        let lines = maps.map { map in "\(map.name)   " + map.scores.map(String.init).joined(separator: "–") }
-        let alert = UIAlertController(title: title, message: lines.joined(separator: "\n"), preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Done", style: .default))
-        present(alert, animated: true)
-    }
-
-    @IBAction private func switchSource(_ sender: UIButton) {
-        showingArchive.toggle()
-        loadMatches()
-    }
-
     @IBAction private func goToLastWeek(_ sender: UIButton) {
-        if showingArchive { archiveIndex -= 1 } else { currentWeekOffset -= 1 }
+        currentWeekOffset -= 1
         loadMatches()
     }
 
     @IBAction private func goToNextWeek(_ sender: UIButton) {
-        if showingArchive { archiveIndex += 1 } else { currentWeekOffset += 1 }
+        currentWeekOffset += 1
         loadMatches()
     }
 }
