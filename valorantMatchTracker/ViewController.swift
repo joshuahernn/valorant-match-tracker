@@ -1,228 +1,126 @@
 import UIKit
 
 class ViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
+    @IBOutlet private weak var weekTitleLabel: UILabel!
+    @IBOutlet private weak var subtitleLabel: UILabel!
+    @IBOutlet private weak var matchesTableView: UITableView!
+    @IBOutlet private weak var previousButton: UIButton!
+    @IBOutlet private weak var nextButton: UIButton!
 
-    @IBOutlet weak var weekTitleLabel: UILabel!
-    @IBOutlet weak var subtitleLabel: UILabel!
-    @IBOutlet weak var matchesTableView: UITableView!
-
-    let matchController = MatchController()
-    var currentWeekOffset = 0
-    var dayTitles: [String] = []
-    var matchesByDay: [[ValorantMatch]] = []
+    private let matchController = MatchController()
+    private var currentWeekOffset = 0
+    private var requestGeneration = 0
+    private var dayTitles = [String]()
+    private var matchesByDay = [[ValorantMatch]]()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
+        let paper = UIColor { traits in
+            traits.userInterfaceStyle == .dark ? .systemGroupedBackground : UIColor(red: 0.945, green: 0.941, blue: 0.929, alpha: 1)
+        }
+        view.backgroundColor = paper
+        matchesTableView.backgroundColor = paper
         matchesTableView.dataSource = self
         matchesTableView.delegate = self
-        matchesTableView.backgroundColor = UIColor(red: 0.92, green: 0.91, blue: 0.89, alpha: 1.0)
-        matchesTableView.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-
+        matchesTableView.register(MatchCell.self, forCellReuseIdentifier: "MatchCell")
+        matchesTableView.rowHeight = UITableView.automaticDimension
+        matchesTableView.estimatedRowHeight = 89
+        matchesTableView.layer.cornerRadius = 9
+        weekTitleLabel.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .boldSystemFont(ofSize: 32))
+        weekTitleLabel.adjustsFontForContentSizeCategory = true
+        subtitleLabel.font = .preferredFont(forTextStyle: .subheadline)
+        subtitleLabel.adjustsFontForContentSizeCategory = true
+        subtitleLabel.textColor = .secondaryLabel
+        for button in [previousButton, nextButton].compactMap({ $0 }) {
+            var config = UIButton.Configuration.gray()
+            config.title = button.title(for: .normal)
+            config.cornerStyle = .medium
+            config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 4, bottom: 12, trailing: 4)
+            button.configuration = config
+        }
         loadMatches()
     }
 
-    func loadMatches() {
-        weekTitleLabel.text = "Loading..."
-        subtitleLabel.text = "Loading VCT Americas matches..."
-
-        matchController.fetchAmericasMatches(weekOffset: currentWeekOffset) { matches, weekTitle, subtitle, emptyMessage in
-            DispatchQueue.main.async {
-                self.subtitleLabel.text = subtitle
-                self.weekTitleLabel.text = weekTitle
-                self.groupMatches(matches)
-                self.showEmptyMessageIfNeeded(matches, emptyMessage: emptyMessage)
-                self.matchesTableView.reloadData()
+    private func loadMatches() {
+        requestGeneration += 1
+        let generation = requestGeneration
+        previousButton.isEnabled = false
+        nextButton.isEnabled = false
+        display([], title: "Loading…", subtitle: "Fetching VCT Americas results", empty: "")
+        matchController.fetchAmericasMatches(weekOffset: currentWeekOffset) { [weak self] matches, title, subtitle, empty in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.requestGeneration == generation else { return }
+                self.previousButton.isEnabled = title != "Week 1"
+                self.nextButton.isEnabled = true
+                let event = matches.first?.tournament ?? subtitle
+                self.display(matches, title: title, subtitle: event, empty: empty ?? "No completed matches.")
             }
         }
     }
 
-    func groupMatches(_ matches: [ValorantMatch]) {
-        let sortedMatches = matches.sorted { firstMatch, secondMatch in
-            let firstDate = matchController.dateFromMatch(firstMatch) ?? Date.distantPast
-            let secondDate = matchController.dateFromMatch(secondMatch) ?? Date.distantPast
-            return firstDate < secondDate
-        }
-
-        let groupedMatches = Dictionary(grouping: sortedMatches) { match in
-            dayStringFromMatch(match)
-        }
-
-        let sortedDays = groupedMatches.keys.sorted { firstDay, secondDay in
-            let firstDate = groupedMatches[firstDay].flatMap { dayMatches in
-                dayMatches.compactMap { matchController.dateFromMatch($0) }.min()
-            } ?? Date.distantPast
-
-            let secondDate = groupedMatches[secondDay].flatMap { dayMatches in
-                dayMatches.compactMap { matchController.dateFromMatch($0) }.min()
-            } ?? Date.distantPast
-
-            return firstDate < secondDate
-        }
-
-        dayTitles = sortedDays
-        matchesByDay = sortedDays.map { day in
-            let dayMatches = groupedMatches[day] ?? []
-
-            let sortedDayMatches = dayMatches.sorted { firstMatch, secondMatch in
-                let firstDate = matchController.dateFromMatch(firstMatch) ?? Date.distantPast
-                let secondDate = matchController.dateFromMatch(secondMatch) ?? Date.distantPast
-                return firstDate < secondDate
+    private func display(_ matches: [ValorantMatch], title: String, subtitle: String, empty: String) {
+        weekTitleLabel.text = title
+        subtitleLabel.text = subtitle
+        let dateLabel = DateFormatter()
+        dateLabel.locale = Locale(identifier: "en_US_POSIX")
+        dateLabel.timeZone = .current
+        dateLabel.dateFormat = "EEE, MMM d, yyyy"
+        dayTitles.removeAll()
+        matchesByDay.removeAll()
+        for match in matches {
+            guard let date = matchController.dateFromMatch(match) else { continue }
+            let day = dateLabel.string(from: date).uppercased()
+            if dayTitles.last != day {
+                dayTitles.append(day)
+                matchesByDay.append([])
             }
-
-            return Array(sortedDayMatches.prefix(2))
+            let index = matchesByDay.count - 1
+            if matchesByDay[index].count < 2 { matchesByDay[index].append(match) }
         }
+        let message = UILabel()
+        message.text = empty
+        message.textColor = .secondaryLabel
+        message.textAlignment = .center
+        message.numberOfLines = 0
+        matchesTableView.backgroundView = matchesByDay.isEmpty ? message : nil
+        matchesTableView.reloadData()
+        matchesTableView.setContentOffset(CGPoint(x: 0, y: -matchesTableView.adjustedContentInset.top), animated: false)
     }
 
-    func showEmptyMessageIfNeeded(_ matches: [ValorantMatch], emptyMessage: String?) {
-        if matches.isEmpty {
-            let emptyLabel = UILabel()
-            emptyLabel.text = emptyMessage ?? "No scheduled matches were returned by the API."
-            emptyLabel.textAlignment = .center
-            emptyLabel.textColor = .darkGray
-            emptyLabel.numberOfLines = 0
-            matchesTableView.backgroundView = emptyLabel
-        } else {
-            matchesTableView.backgroundView = nil
-        }
-    }
-
-    func numberOfSections(in tableView: UITableView) -> Int {
-        return dayTitles.count
-    }
+    func numberOfSections(in tableView: UITableView) -> Int { dayTitles.count }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return matchesByDay[section].count
+        matchesByDay[section].count
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return dayTitles[section]
-    }
-
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 104
+        dayTitles[section]
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let reuseIdentifier = "MatchCell"
-        let cell = tableView.dequeueReusableCell(withIdentifier: reuseIdentifier) ?? UITableViewCell(style: .subtitle, reuseIdentifier: reuseIdentifier)
-
+        let cell = tableView.dequeueReusableCell(withIdentifier: "MatchCell", for: indexPath) as! MatchCell
         let match = matchesByDay[indexPath.section][indexPath.row]
-
-        cell.backgroundColor = .white
-        cell.selectionStyle = .none
-        cell.textLabel?.numberOfLines = 0
-        cell.detailTextLabel?.numberOfLines = 0
-        cell.textLabel?.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
-        cell.detailTextLabel?.font = UIFont.systemFont(ofSize: 14)
-        cell.detailTextLabel?.textColor = .darkGray
-
-        let firstTeam = "\(flagEmoji(code: match.teams.first?.country ?? "")) \(match.teams.first?.name ?? "TBD")"
-        let secondTeam = "\(flagEmoji(code: match.teams.last?.country ?? "")) \(match.teams.last?.name ?? "TBD")"
-
-        if match.status == "Completed" {
-            cell.textLabel?.text = "\(firstTeam) \(match.teams.first?.score ?? "-")\n\(secondTeam) \(match.teams.last?.score ?? "-")"
+        var context = [match.status]
+        if let utc = match.utc, let date = ISO8601DateFormatter().date(from: utc) {
+            let time = DateFormatter()
+            time.locale = Locale(identifier: "en_US_POSIX")
+            time.timeZone = .current
+            time.dateFormat = "h:mm a z"
+            context.append(time.string(from: date))
         } else {
-            cell.textLabel?.text = "\(firstTeam)\n\(secondTeam)"
+            if let ago = match.ago { context.append(ago + " ago") }
+            context.append(match.event)
         }
-
-        cell.detailTextLabel?.text = "\(timeStringFromMatch(match, matchIndex: indexPath.row))\n\(statusTextFromMatch(match))\n\(weekTextFromEvent(match.event))"
-
+        cell.configure(match: match, subtitle: context.joined(separator: " · "))
         return cell
     }
 
-    func dayStringFromMatch(_ match: ValorantMatch) -> String {
-        let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "EEE, MMM d, yyyy"
-        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
-
-        if let date = matchController.dateFromMatch(match) {
-            return outputFormatter.string(from: date).uppercased()
-        }
-
-        return "MATCHES"
-    }
-
-    func timeStringFromMatch(_ match: ValorantMatch, matchIndex: Int) -> String {
-        if let utc = match.utc {
-            let formatter = ISO8601DateFormatter()
-
-            if let date = formatter.date(from: utc) {
-                var calendar = Calendar(identifier: .gregorian)
-                calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
-                let hour = calendar.component(.hour, from: date)
-
-                if hour == 17 {
-                    return "2:00 PM"
-                }
-
-                if hour == 20 {
-                    return "5:00 PM"
-                }
-            }
-        }
-
-        if matchIndex % 2 == 0 {
-            return "2:00 PM"
-        }
-
-        return "5:00 PM"
-    }
-
-    func statusTextFromMatch(_ match: ValorantMatch) -> String {
-        if match.status == "Completed" {
-            return "Completed  \(match.ago ?? "")"
-        }
-
-        return "\(match.status)  \(match.inValue ?? "")"
-    }
-
-    func weekTextFromEvent(_ event: String) -> String {
-        let parts = event.components(separatedBy: "–")
-
-        if parts.count == 2 {
-            return "\(parts[1]) - \(parts[0])"
-        }
-
-        return event
-    }
-
-    func headerTitleFromMatches(_ matches: [ValorantMatch]) -> String {
-        if let firstMatch = matches.first {
-            let parts = firstMatch.event.components(separatedBy: "–")
-
-            if parts.count == 2 {
-                return parts[1]
-            }
-        }
-
-        return "VCT Americas Matches"
-    }
-
-    func flagEmoji(code: String) -> String {
-        let uppercased = code.uppercased()
-
-        if uppercased.count != 2 || uppercased == "UN" {
-            return ""
-        }
-
-        var flag = ""
-
-        for value in uppercased.unicodeScalars {
-            if let scalar = UnicodeScalar(127397 + value.value) {
-                flag.unicodeScalars.append(scalar)
-            }
-        }
-
-        return flag
-    }
-
-    @IBAction func goToLastWeek(_ sender: Any) {
+    @IBAction private func goToLastWeek(_ sender: UIButton) {
         currentWeekOffset -= 1
         loadMatches()
     }
 
-    @IBAction func goToNextWeek(_ sender: Any) {
+    @IBAction private func goToNextWeek(_ sender: UIButton) {
         currentWeekOffset += 1
         loadMatches()
     }

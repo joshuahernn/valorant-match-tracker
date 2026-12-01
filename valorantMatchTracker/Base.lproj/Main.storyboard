@@ -63,12 +63,14 @@
                             <constraint firstItem="SeE-L3-56b" firstAttribute="top" secondItem="Ihf-fp-r5n" secondAttribute="bottom" constant="16" id="YjC-QP-4Zk"/>
                             <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="rj8-rm-9qf" secondAttribute="trailing" constant="16" id="dCe-2M-S22"/>
                             <constraint firstItem="rj8-rm-9qf" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="db6-fd-Yq0"/>
-                            <constraint firstItem="Ihf-fp-r5n" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" constant="-16" id="k9g-bt-pCv"/>
+                            <constraint firstItem="Ihf-fp-r5n" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" constant="16" id="k9g-bt-pCv"/>
                             <constraint firstItem="6Tk-OE-BBY" firstAttribute="bottom" secondItem="rj8-rm-9qf" secondAttribute="bottom" constant="0.0" id="xMl-mJ-yn5"/>
                             <constraint firstItem="hae-Fq-dnZ" firstAttribute="width" secondItem="SeE-L3-56b" secondAttribute="width" id="xVW-04-K2x"/>
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="previousButton" destination="hae-Fq-dnZ" id="prv-01-out"/>
+                        <outlet property="nextButton" destination="SeE-L3-56b" id="nxt-01-out"/>
                         <outlet property="matchesTableView" destination="rj8-rm-9qf" id="7ZC-CQ-ZH1"/>
                         <outlet property="subtitleLabel" destination="Ihf-fp-r5n" id="mlA-K0-JYp"/>
                         <outlet property="weekTitleLabel" destination="u0m-cC-Zc9" id="hyB-ux-A4d"/>

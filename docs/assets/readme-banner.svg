@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">VALORANT Match Tracker</title>
+  <desc id="description">VCT Americas series scores by tournament week and match day. An original schematic arena illustration appears beside the title.</desc>
+  <defs>
+    <clipPath id="banner-frame">
+      <rect width="1200" height="300" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#banner-frame)">
+    <rect width="1200" height="300" fill="#351e2a"/>
+
+    <g transform="translate(803 0)" fill="none" stroke="#b88194" stroke-width="2" stroke-linejoin="round">
+      <g opacity=".43">
+        <path d="M79 -29H247V0L269 22H302V56L329 83V121H308V147L330 169V209L310 229V264H277L255 286V333H83V307L60 284H30V251L6 227V185L24 167V132L5 113V68L30 43H61V7L79 -11Z"/>
+        <path d="M135 -24V20L115 40H86V58H49L30 77V100H59M204 -24V19L227 42H277V72L301 96V112"/>
+        <path d="M131 60V84L110 105H81V124H49L30 143M153 41H184L205 62V94H239V75H266"/>
+        <path d="M24 167H62L82 147H109V130H139L156 113V84M302 136H278L258 156H226V178H200L182 196V220"/>
+        <path d="M151 158L173 136H194L209 121H238M6 206H33L53 226V251H81V273L100 292H130V323"/>
+        <path d="M310 229H285V248H253L228 273H202V303M80 183H111V208L133 230H153V255H185"/>
+        <path d="M150 322V280H127L108 261V242M225 321V295L248 272"/>
+      </g>
+      <g fill="#402430" stroke="#87576a" stroke-width="1.7">
+        <path d="M71 73H93V87H83V96H71Z"/>
+        <path d="M166 47H181V66H166Z"/>
+        <path d="M143 186L155 174L169 188L157 200Z"/>
+        <path d="M248 202H270V216H260V225H248Z"/>
+      </g>
+      <g fill="#cd9baa" stroke="none" opacity=".76" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+        <text x="77" y="57">A</text>
+        <text x="270" y="244">B</text>
+      </g>
+      <g fill="#452735" stroke="#ffa18c" stroke-width="2">
+        <circle cx="56" cy="93" r="9"/>
+        <circle cx="214" cy="30" r="9"/>
+        <circle cx="153" cy="132" r="9"/>
+        <circle cx="86" cy="228" r="9"/>
+        <circle cx="285" cy="194" r="9"/>
+      </g>
+    </g>
+
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="54" y="49" fill="#e0a7b4" font-size="13" font-weight="700" letter-spacing="3">VCT AMERICAS</text>
+      <text x="51" y="113" fill="#fff7ef" font-size="52" font-weight="700">VALORANT</text>
+      <text x="51" y="174" fill="#fff7ef" font-size="52" font-weight="700">Match Tracker</text>
+      <text x="54" y="212" fill="#e5ced2" font-size="18">Final scores by tournament week and match day.</text>
+      <path d="M54 244h30" stroke="#ffa18c" stroke-width="3"/>
+      <text x="99" y="250" fill="#e0a7b4" font-size="13" font-weight="700" letter-spacing="1.5">SWIFT / UIKIT / URLSESSION</text>
+    </g>
+  </g>
+</svg>
