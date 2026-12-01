@@ -1,10 +1,21 @@
-# ![VALORANT Match Tracker](docs/assets/readme-banner.svg)
+<p align="center">
+  <img src="docs/assets/readme-banner.svg" alt="VALORANT Match Tracker" width="100%" />
+</p>
 
-VALORANT Match Tracker is a native iOS app for reviewing weekend results from the Americas region of the VALORANT Champions Tour (VCT). The Swift client reads the tournament week from each event label. The UIKit scoreboard groups completed matches by local date and shows how many maps each team won.
+<p align="center">
+  <strong>A native iOS scoreboard for weekend results from the Americas region of the VALORANT Champions Tour (VCT).</strong>
+</p>
 
-[Screenshots](#screenshots) · [Run locally](#run-locally)
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#week-selection-and-data-coverage">Data coverage</a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
 
 ## Architecture
+
+The Swift client reads the tournament week from each event label. The UIKit scoreboard groups completed matches by local date and shows how many maps each team won.
 
 | Source | Responsibility |
 | --- | --- |
