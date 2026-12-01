@@ -1,4 +1,4 @@
-# VALORANT Match Tracker
+# ![VALORANT Match Tracker](docs/assets/readme-banner.svg)
 
 VALORANT Match Tracker is a native iOS app for reviewing weekend results from the Americas region of the VALORANT Champions Tour (VCT). The Swift client reads the tournament week from each event label. The UIKit scoreboard groups completed matches by local date and shows how many maps each team won.
 
