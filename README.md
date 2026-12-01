@@ -1,64 +1,38 @@
-<p align="center">
-  <img src="docs/assets/readme-banner.svg" width="100%" alt="VALORANT Match Tracker for iOS. Featured result from VCT Americas Stage 1, Cloud9 2–1 NRG." />
-</p>
+# VALORANT Match Tracker
 
-<p align="center"><strong>A native iOS scoreboard for the VALORANT Champions Tour in the Americas.</strong></p>
+VALORANT Match Tracker is a native iOS app for reviewing weekend results from the Americas region of the VALORANT Champions Tour (VCT). The Swift client reads the tournament week from each event label. The UIKit scoreboard groups completed matches by local date and shows how many maps each team won.
 
-<p align="center">
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#behind-the-score">Featured match</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#run-in-xcode">Run in Xcode</a>
-</p>
+[Screenshots](#screenshots) · [Run locally](#run-locally)
 
----
+## Architecture
+
+| Source | Responsibility |
+| --- | --- |
+| [MatchController](valorantMatchTracker/MatchController.swift) and [response models](valorantMatchTracker/ValorantMatch.swift) | Requests pages 1–8 in sequence with `URLSession` and decodes each response into Swift structs with `JSONDecoder`. Filters for completed VCT Americas matches played Friday through Sunday, then sorts the selected week by date. |
+| [ViewController](valorantMatchTracker/ViewController.swift) and [storyboard](valorantMatchTracker/Base.lproj/Main.storyboard) | Disables the week buttons during a fetch. On the main queue, the controller updates the `UITableView` only when the request’s generation number matches the current load. |
+| [MatchCell](valorantMatchTracker/MatchCell.swift) | Uses self-sizing rows so team names can wrap at larger Dynamic Type sizes. Score labels resist compression, and VoiceOver reads both teams, their scores, and the match status as one item. |
+
+### Week selection and data coverage
+
+The starting week is the highest `Week N` number in the filtered results. **Last Week** and **Next Week** adjust an offset from that number and reload the feed. Available history depends on the eight pages requested. If a page fails to load or decode, processing continues with the others, so the selected week can be incomplete or empty. [Results endpoint](https://vlr.orlandomm.net/api/v1/results?page=1)
+
+The client parses the ISO 8601 `utc` field when present. If it cannot read a timestamp, it estimates the date from a relative `ago` value such as `2h 15m`. The table groups the sorted results by local date and shows up to two series per day, earliest first.
 
 ## Screenshots
 
-Look at NRG on the first Friday of each week. They lost **1–2 to Cloud9** in Week 1, then came back to beat **FURIA 2–1** in Week 2. I built this Swift course project to make results like those easy to find. Pick a week, find the match day, and read the series score beside each team.
+These browser-rendered previews use archived results from the first two weeks of VCT Americas 2025 Stage 1. The KRÜ–LOUD series in Week 1 started at 00:25 UTC on March 22. On a device set to Los Angeles time, it belongs under **Friday, March 21**. [Match record](https://www.vlr.gg/459518/)
 
-<p align="center">
-  <img src="docs/screenshots/week-1.png" width="285" alt="Week 1, March 21–23. Cloud9 beat NRG 2–1 on Friday." />
-  <img src="docs/screenshots/week-2.png" width="285" alt="Week 2, March 28–30. NRG beat FURIA 2–1 the following Friday." />
+<p>
+  <img src="docs/screenshots/week-1.png" alt="Week 1 results grouped by day, with KRÜ Esports versus LOUD under Friday, March 21." width="250" />
+  <img src="docs/screenshots/week-2.png" alt="Week 2 results for March 28–30, with the winning team and its series score in bold." width="250" />
 </p>
 
-The two static previews use archived results from the 2025 Stage 1 group stage. The winning team appears in bold. **Last Week** and **Next Week** move between tournament weeks in the app. [Stage 1 results on VLR.gg](https://www.vlr.gg/event/matches/2347/?series_id=4541)
+## Run locally
 
-## Behind the score
+The project targets **iOS 26.2**, uses Swift 5 language mode, and depends only on Apple frameworks. Xcode 26.3 includes the matching SDK. [Xcode compatibility](https://developer.apple.com/xcode/system-requirements)
 
-**Cloud9 2–1 NRG** · Friday, March 21, 2025
+1. On a Mac, clone this repository and open `valorantMatchTracker.xcodeproj` in Xcode.
+2. Select the **valorantMatchTracker** scheme and an iPhone simulator running iOS 26.2 or later.
+3. Press **⌘R** to build and run. The app fetches results over the internet without an API key.
 
-That **2–1** counts maps won. The match report fills in the story behind Friday’s first row. NRG took Lotus 13–6. Cloud9 answered on Fracture, then held NRG to nine rounds on Pearl to win the series. [Original match report](https://www.vlr.gg/459517/)
-
-| Map | Cloud9 rounds | NRG rounds |
-| --- | ---: | ---: |
-| Lotus | 6 | **13** |
-| Fracture | **13** | 5 |
-| Pearl | **13** | 9 |
-
-## How it works
-
-```mermaid
-flowchart TD
-    A["Results feed · 8 pages"] -->|"URLSession + JSONDecoder"| B["Matches and teams"]
-    B -->|"Filter by tournament, status and week"| C["Completed VCT Americas weekend matches"]
-    C -->|"Sort by date"| D["UIKit table grouped by match day"]
-```
-
-The app opens on the highest week number in the returned weekend results. It shows up to two series per day, Friday through Sunday. A UTC timestamp gives the match time in the device’s time zone. When the feed supplies only a relative time, the app estimates the date. An empty week can also mean a request failed.
-
-| In the project | What it handles |
-| --- | --- |
-| [MatchController.swift](valorantMatchTracker/MatchController.swift) | Requests each results page and picks the matches for the selected week. |
-| [ViewController.swift](valorantMatchTracker/ViewController.swift) | Handles the week buttons, daily sections, and loading and empty states. |
-| [MatchCell.swift](valorantMatchTracker/MatchCell.swift) | Pairs each team with its flag and score, scales the type, and gives VoiceOver a single result to read. |
-
-## Run in Xcode
-
-1. Clone the repository and open `valorantMatchTracker.xcodeproj`.
-2. Select the **valorantMatchTracker** scheme and an iPhone simulator running **iOS 26.2 or later**.
-3. Press **⌘R**. The app fetches completed matches over the internet with no API key or third-party packages.
-
-For a physical iPhone, select your signing team and a unique bundle identifier in **Signing & Capabilities**.
-
-*Independent student project. The app uses the third-party results feed at [vlr.orlandomm.net](https://vlr.orlandomm.net/api/v1/results?page=1). VALORANT is a trademark of Riot Games.*
+For a physical iPhone, select your development team and a unique bundle identifier under **Signing & Capabilities**.
