@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f0ed">
+  <title>VALORANT Match Tracker · Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="app-header"><strong>VALORANT Match Tracker</strong><span>Archive demo</span></header>
+    <section aria-labelledby="week">
+      <h1 id="week">Match results</h1>
+      <p class="subtitle">VCT Americas · Stage 1, 2025</p>
+      <nav aria-label="Browse weeks">
+        <button id="previous" disabled>Last Week</button>
+        <button id="next" disabled>Next Week</button>
+      </nav>
+      <p id="status" role="status">Loading matches…</p>
+      <div id="days"></div>
+    </section>
+    <footer><a href="https://github.com/joshuahernn/valorantMatchTracker">View project on GitHub</a><a href="https://www.vlr.gg/event/matches/2347/?series_id=4541">Results from VLR.gg</a></footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <header><span>Match details</span><button id="close" type="button">Done</button></header>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>

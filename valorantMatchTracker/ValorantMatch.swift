@@ -1,18 +1,18 @@
 import Foundation
 
-struct EventResponse: Decodable {
+nonisolated struct EventResponse: Decodable {
     let data: [ValorantEvent]
 }
 
-struct ValorantEvent: Decodable {
+nonisolated struct ValorantEvent: Decodable {
     let name: String
 }
 
-struct MatchResponse: Decodable {
+nonisolated struct MatchResponse: Decodable {
     let data: [ValorantMatch]
 }
 
-struct ValorantMatch: Decodable {
+nonisolated struct ValorantMatch: Decodable {
     let id: String?
     let teams: [ValorantTeam]
     let status: String
@@ -23,8 +23,11 @@ struct ValorantMatch: Decodable {
     let inValue: String?
     let ago: String?
 
+    let maps: [MapResult]?
+    let week: Int?
+
     enum CodingKeys: String, CodingKey {
-        case id
+        case id, maps, week
         case teams
         case status
         case event
@@ -36,8 +39,13 @@ struct ValorantMatch: Decodable {
     }
 }
 
-struct ValorantTeam: Decodable {
+nonisolated struct ValorantTeam: Decodable {
     let name: String
     let country: String?
     let score: String?
+}
+
+nonisolated struct MapResult: Decodable {
+    let name: String
+    let scores: [Int]
 }

@@ -1,13 +1,11 @@
 import Foundation
 
-class MatchController {
+nonisolated final class MatchController: Sendable {
 
-    func fetchAmericasMatches(weekOffset: Int, completion: @escaping ([ValorantMatch], String, String, String?) -> Void) {
-        var allMatches: [ValorantMatch] = []
+    func fetchAmericasMatches(weekOffset: Int, completion: @escaping @Sendable ([ValorantMatch], String, String, String?) -> Void) {
         let pageNumbers = [1, 2, 3, 4, 5, 6, 7, 8]
 
-        fetchResultsPages(pageNumbers: pageNumbers, index: 0, allMatches: allMatches) { matches in
-            allMatches = matches
+        fetchResultsPages(pageNumbers: pageNumbers, index: 0, allMatches: []) { allMatches in
 
             let americasMatches = allMatches.filter { match in
                 match.tournament.localizedCaseInsensitiveContains("VCT") &&
@@ -58,7 +56,7 @@ class MatchController {
         }
     }
 
-    func fetchResultsPages(pageNumbers: [Int], index: Int, allMatches: [ValorantMatch], completion: @escaping ([ValorantMatch]) -> Void) {
+    func fetchResultsPages(pageNumbers: [Int], index: Int, allMatches: [ValorantMatch], completion: @escaping @Sendable ([ValorantMatch]) -> Void) {
         if index >= pageNumbers.count {
             completion(allMatches)
             return
